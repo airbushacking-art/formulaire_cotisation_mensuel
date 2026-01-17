@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Tableau Suivit Cotisatisation Mensuel</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+body{
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    padding:15px;
+    color:#333;
+}
+
+.container{
+    background:#ffffff;
+    padding:12px;
+    border-radius:10px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+h2{
+    text-align:center;
+    color:#1e3c72;
+    margin-bottom:10px;
+    font-size:18px;
+    letter-spacing:0.5px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:10px;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:3px;
+    text-align:center;
+}
+
+th{
+    background:#1e88e5;
+    color:white;
+}
+
+tr:nth-child(even){
+    background:#f5f9ff;
+}
+
+input{
+    width:42px;
+    border:none;
+    background:transparent;
+    text-align:center;
+    font-size:10px;
+}
+
+input:focus{
+    outline:none;
+    background:#e3f2fd;
+}
+
+.nom{
+    width:140px;
+    font-weight:600;
+}
+
+.total{
+    font-weight:bold;
+    background:#e8f5e9;
+}
+
+.actions{
+    width:70px;
+}
+
+.btn{
+    padding:5px 10px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:10px;
+    margin:2px;
+}
+
+.btn-add{background:#43a047;color:white;}
+.btn-del{background:#e53935;color:white;}
+.btn-pdf{background:#1e88e5;color:white;}
+
+.total-box{
+    margin-top:8px;
+    font-size:12px;
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.total-box input{
+    width:90px;
+    border:1px solid #ccc;
+    border-radius:4px;
+    padding:2px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="pdf">
+
+<h2>📊 Tableau Suivit Cotisatisation Mensuel</h2>
+
+<table id="table">
+<thead>
+<tr>
+<th class="nom">Nom & Prénom</th>
+<th>janv.</th><th>févr.</th><th>mars</th><th>avr.</th>
+<th>mai</th><th>juin</th><th>juil.</th><th>août</th>
+<th>sept.</th><th>oct.</th><th>nov.</th><th>déc.</th>
+<th>Total Individuel</th>
+<th class="actions">Actions</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+<td contenteditable="true" class="nom"></td>
+<td><input oninput="calcul()"></td>
+<td><input oninput="calcul()"></td>
+<td><input oninput="calcul()"></td>
+<td><input oninput="calcul()"></td>
+<td><input oninput="calcul()"></td>
+<td><input oninput="calcul()"></td>
+<td><input oninput="calcul()"></td>
+<td><input oninput="calcul()"></td>
+<td><input oninput="calcul()"></td>
+<td><input oninput="calcul()"></td>
+<td><input oninput="calcul()"></td>
+<td><input oninput="calcul()"></td>
+<td class="total">0</td>
+<td>
+<button class="btn btn-del" onclick="supprimerLigne(this)">🗑</button>
+</td>
+</tr>
+</tbody>
+</table>
+
+<div class="total-box">
+<div><strong>Total des Cotisations :</strong> <span id="totalCotisation">0</span> FCFA</div>
+<div><strong>Dépenses :</strong>
+<input type="number" id="depense" oninput="calcul()">
+</div>
+<div><strong>Solde Final :</strong> <span id="solde">0</span> FCFA</div>
+</div>
+
+</div>
+
+<br>
+
+<button class="btn btn-add" onclick="ajouterLigne()">➕ Ajouter une cotisation</button>
+<button class="btn btn-pdf" onclick="genererPDF()">📄 Générer le PDF</button>
+
+<script>
+function ajouterLigne(){
+    let tbody=document.querySelector("#table tbody");
+    let ligne=tbody.rows[0].cloneNode(true);
+    ligne.querySelectorAll("input").forEach(i=>i.value="");
+    ligne.querySelector(".total").innerText="0";
+    ligne.querySelector(".nom").innerText="";
+    tbody.appendChild(ligne);
+}
+
+function supprimerLigne(btn){
+    if(confirm("Supprimer cette cotisation ?")){
+        btn.closest("tr").remove();
+        calcul();
+    }
+}
+
+function calcul(){
+    let totalGeneral=0;
+    document.querySelectorAll("#table tbody tr").forEach(ligne=>{
+        let somme=0;
+        ligne.querySelectorAll("input").forEach(input=>{
+            somme+=Number(input.value)||0;
+        });
+        ligne.querySelector(".total").innerText=somme;
+        totalGeneral+=somme;
+    });
+    document.getElementById("totalCotisation").innerText=totalGeneral;
+    let depense=Number(document.getElementById("depense").value)||0;
+    document.getElementById("solde").innerText=totalGeneral-depense;
+}
+
+function genererPDF(){
+    html2pdf().from(document.getElementById("pdf")).set({
+        margin:5,
+        filename:'tableau_cotisations_mensuelles.pdf',
+        html2canvas:{scale:2},
+        jsPDF:{orientation:'landscape',unit:'mm',format:'a4'}
+    }).save();
+}
+</script>
+
+</body>
+</html>
